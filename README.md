@@ -108,7 +108,7 @@ http://localhost:3000
 
 **Grégori Scherer dos Santos**
 
-- GitHub: [Greg-Scherer](https://github.com/Greg-Scherer)
+- GitHub: [Greg-Scherer](https://github.com/Greg-Schererr)
 - E-mail: gregori3schererr@gmail.com
 
 ## License
