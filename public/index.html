@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="ResolveDesk is a minimal help desk and support ticket management system."
+  >
+  <title>ResolveDesk | Help Desk Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">RD</div>
+        <div>
+          <strong>ResolveDesk</strong>
+          <span>Support operations</span>
+        </div>
+      </div>
+
+      <nav class="navigation" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview">
+          <span>01</span>
+          Overview
+        </button>
+        <button class="nav-item" data-view="tickets">
+          <span>02</span>
+          Tickets
+        </button>
+      </nav>
+
+      <div class="sidebar-note">
+        <span>PORTFOLIO PROJECT</span>
+        <strong>Grégori Scherer</strong>
+        <small>Full-stack development</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow" id="pageEyebrow">SUPPORT OPERATIONS</span>
+          <h1 id="pageTitle">Service overview</h1>
+          <p id="pageDescription">
+            Track support demand, SLA risk and recent team activity.
+          </p>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="secondary-button" id="exportButton">Export CSV</button>
+          <button class="primary-button" id="newTicketButton">
+            <span>+</span>
+            New ticket
+          </button>
+        </div>
+      </header>
+
+      <section class="view" id="overviewView">
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <span class="metric-label">Active tickets</span>
+            <strong id="activeTickets">0</strong>
+            <small>Open support workload</small>
+          </article>
+
+          <article class="metric-card">
+            <span class="metric-label">Critical</span>
+            <strong id="criticalTickets">0</strong>
+            <small>Require immediate attention</small>
+          </article>
+
+          <article class="metric-card">
+            <span class="metric-label">Overdue</span>
+            <strong id="overdueTickets">0</strong>
+            <small>Outside the expected SLA</small>
+          </article>
+
+          <article class="metric-card">
+            <span class="metric-label">Completion rate</span>
+            <strong id="completionRate">0%</strong>
+            <small>Resolved or closed tickets</small>
+          </article>
+        </div>
+
+        <div class="overview-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="eyebrow">WORKLOAD</span>
+                <h2>Tickets by status</h2>
+              </div>
+            </div>
+
+            <div class="status-overview" id="statusOverview"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="eyebrow">LATEST CHANGES</span>
+                <h2>Recent activity</h2>
+              </div>
+            </div>
+
+            <div class="activity-list" id="activityList"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view hidden" id="ticketsView">
+        <article class="panel tickets-panel">
+          <div class="filter-bar">
+            <label class="search-box">
+              <span>⌕</span>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Search ID, title, requester or department"
+                autocomplete="off"
+              >
+            </label>
+
+            <select id="statusFilter" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="OPEN">Open</option>
+              <option value="IN_PROGRESS">In progress</option>
+              <option value="WAITING">Waiting</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+
+            <select id="priorityFilter" aria-label="Filter by priority">
+              <option value="">All priorities</option>
+              <option value="CRITICAL">Critical</option>
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+
+            <select id="assigneeFilter" aria-label="Filter by assignee">
+              <option value="">All assignees</option>
+              <option value="UNASSIGNED">Unassigned</option>
+              <option value="Alex Silva">Alex Silva</option>
+              <option value="Beatriz Lima">Beatriz Lima</option>
+              <option value="Carlos Mendes">Carlos Mendes</option>
+            </select>
+
+            <select id="sortFilter" aria-label="Sort tickets">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="dueSoon">Due soon</option>
+              <option value="priority">Highest priority</option>
+            </select>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Requester</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Assignee</th>
+                  <th>SLA</th>
+                  <th aria-label="Actions"></th>
+                </tr>
+              </thead>
+              <tbody id="ticketsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state hidden" id="ticketsEmptyState">
+            <strong>No tickets found</strong>
+            <span>Change the filters or register a new support request.</span>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="ticketModal">
+    <form class="modal-card" id="ticketForm">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">SUPPORT REQUEST</span>
+          <h2 id="ticketModalTitle">New ticket</h2>
+        </div>
+
+        <button class="icon-button" type="button" data-close="ticketModal" aria-label="Close">
+          ×
+        </button>
+      </div>
+
+      <input type="hidden" id="ticketId">
+
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Title</span>
+          <input id="ticketTitle" type="text" maxlength="120" required>
+        </label>
+
+        <label class="field field-wide">
+          <span>Description</span>
+          <textarea id="ticketDescription" maxlength="3000" rows="4" required></textarea>
+        </label>
+
+        <label class="field">
+          <span>Requester name</span>
+          <input id="requesterName" type="text" maxlength="80" required>
+        </label>
+
+        <label class="field">
+          <span>Requester e-mail</span>
+          <input id="requesterEmail" type="email" maxlength="120" required>
+        </label>
+
+        <label class="field">
+          <span>Department</span>
+          <input id="department" type="text" maxlength="60" required>
+        </label>
+
+        <label class="field">
+          <span>Category</span>
+          <select id="category" required>
+            <option value="Access">Access</option>
+            <option value="Hardware">Hardware</option>
+            <option value="Software">Software</option>
+            <option value="Network">Network</option>
+            <option value="Security">Security</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Priority</span>
+          <select id="priority" required>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM" selected>Medium</option>
+            <option value="HIGH">High</option>
+            <option value="CRITICAL">Critical</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Status</span>
+          <select id="status" required>
+            <option value="OPEN">Open</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="WAITING">Waiting</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="CLOSED">Closed</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Assignee</span>
+          <select id="assignee">
+            <option value="">Unassigned</option>
+            <option value="Alex Silva">Alex Silva</option>
+            <option value="Beatriz Lima">Beatriz Lima</option>
+            <option value="Carlos Mendes">Carlos Mendes</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>SLA due date</span>
+          <input id="dueAt" type="datetime-local">
+        </label>
+      </div>
+
+      <p class="form-error hidden" id="ticketFormError"></p>
+
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-close="ticketModal">
+          Cancel
+        </button>
+        <button class="primary-button" type="submit">
+          Save ticket
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal detail-modal" id="detailModal">
+    <div class="modal-card detail-card">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow" id="detailTicketCode">TICKET</span>
+          <h2 id="detailTitle">Ticket details</h2>
+        </div>
+
+        <button class="icon-button" type="button" data-close="detailModal" aria-label="Close">
+          ×
+        </button>
+      </div>
+
+      <div class="detail-layout">
+        <div>
+          <div class="detail-description" id="detailDescription"></div>
+
+          <section class="detail-section">
+            <div class="section-heading">
+              <h3>Comments</h3>
+            </div>
+
+            <form class="comment-form" id="commentForm">
+              <input type="hidden" id="commentTicketId">
+
+              <label class="field">
+                <span>Your name</span>
+                <input id="commentAuthor" type="text" maxlength="80" value="Grégori Scherer" required>
+              </label>
+
+              <label class="field">
+                <span>Internal update</span>
+                <textarea id="commentContent" maxlength="2000" rows="3" required></textarea>
+              </label>
+
+              <p class="form-error hidden" id="commentFormError"></p>
+
+              <button class="primary-button" type="submit">Add update</button>
+            </form>
+
+            <div class="comment-list" id="commentList"></div>
+          </section>
+        </div>
+
+        <aside class="detail-sidebar">
+          <section class="detail-section">
+            <h3>Ticket information</h3>
+            <dl class="detail-list" id="detailInformation"></dl>
+          </section>
+
+          <section class="detail-section">
+            <h3>Activity history</h3>
+            <div class="history-list" id="historyList"></div>
+          </section>
+        </aside>
+      </div>
+
+      <div class="modal-actions detail-actions">
+        <button class="danger-button" type="button" id="deleteTicketButton">
+          Delete
+        </button>
+        <button class="secondary-button" type="button" id="editTicketButton">
+          Edit ticket
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+</body>
+</html>

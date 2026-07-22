@@ -1,0 +1,31 @@
+{
+  "name": "resolvedesk",
+  "version": "1.0.0",
+  "description": "A minimal help desk and support ticket management system built for portfolio purposes.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "check": "node --check src/server.js && node --check src/database.js && node --check public/app.js"
+  },
+  "keywords": [
+    "help-desk",
+    "ticket-management",
+    "customer-support",
+    "javascript",
+    "nodejs",
+    "express",
+    "sqlite",
+    "rest-api",
+    "portfolio"
+  ],
+  "author": "Grégori Scherer dos Santos",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
